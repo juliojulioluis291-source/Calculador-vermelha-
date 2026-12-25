@@ -1,0 +1,1677 @@
+```html
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Calculadora Científica Vermelha</title>
+    <!-- Tailwind CSS para layout responsivo e moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonte Inter para máxima legibilidade dos números -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        crimson: {
+                            950: '#1f0507',
+                            900: '#3a080d',
+                            800: '#640c15',
+                            700: '#8b0e1a',
+                            600: '#b91c1c',
+                            500: '#dc2626',
+                            400: '#ef4444',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Fundo elegante com gradiente vermelho profundo e preto */
+        body {
+            background: radial-gradient(circle at top right, #450a0a 0%, #170406 45%, #090304 100%);
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        /* Feedback tátil suave e responsivo para todos os botões */
+        .calc-btn {
+            transition: transform 0.08s ease, background-color 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .calc-btn:active {
+            transform: scale(0.93);
+            filter: brightness(1.18);
+        }
+
+        /* Scrollbar discreta e personalizada em vermelho escuro */
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(220, 38, 38, 0.45);
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(239, 68, 68, 0.75);
+        }
+
+        /* Efeito de vidro escuro com contorno carmesim */
+        .glass-panel {
+            background: rgba(20, 6, 8, 0.88);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(220, 38, 38, 0.28);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(185, 28, 28, 0.12);
+        }
+
+        /* Brilho sutil nos botões de destaque vermelho */
+        .btn-red-glow {
+            box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
+        }
+    </style>
+</head>
+<body class="text-white min-h-screen flex items-center justify-center p-2 sm:p-4 md:p-6">
+
+    <!-- Contentor Principal: Lado a lado em ecrãs maiores, empilhado no telemóvel -->
+    <main class="w-full max-w-5xl flex flex-col lg:flex-row gap-4 items-stretch justify-center">
+
+        <!-- Painel da Calculadora Científica -->
+        <section class="glass-panel w-full lg:w-[540px] rounded-3xl p-3 sm:p-5 flex flex-col justify-between">
+
+            <!-- Cabeçalho: Marca, Alternador DEG/RAD, INV e Histórico Mobile -->
+            <header class="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_10px_#ef4444] animate-pulse"></span>
+                    <h1 class="text-xs sm:text-sm font-bold uppercase tracking-widest text-red-400">
+                        Científica <span class="text-white/90">Red</span>
+                    </h1>
+                </div>
+
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <!-- Alternador DEG / RAD -->
+                    <button id="angle-toggle-btn" type="button" title="Alternar entre Graus (DEG) e Radianos (RAD)"
+                        class="calc-btn text-xs font-bold px-3 py-1.5 rounded-full bg-red-900/70 hover:bg-red-800 border border-red-500/40 text-red-200 tracking-wider">
+                        DEG
+                    </button>
+
+                    <!-- Alternador de Funções Inversas (2nd / INV) -->
+                    <button id="inv-toggle-btn" type="button" title="Mostrar funções inversas (sin⁻¹, cos⁻¹, tan⁻¹, eˣ, 10ˣ, x³)"
+                        class="calc-btn text-xs font-bold px-3 py-1.5 rounded-full bg-neutral-800/90 hover:bg-neutral-700 border border-red-500/30 text-neutral-200 tracking-wider">
+                        INV
+                    </button>
+
+                    <!-- Botão Histórico (visível apenas em ecrãs menores que lg) -->
+                    <button id="toggle-history-mobile" type="button"
+                        class="lg:hidden calc-btn text-xs font-semibold px-3 py-1.5 rounded-full bg-red-950/90 hover:bg-red-900 border border-red-600/40 text-white flex items-center gap-1">
+                        Histórico (<span id="mobile-history-count">0</span>)
+                    </button>
+                </div>
+            </header>
+
+            <!-- Visor (Display) de Alto Contraste -->
+            <div class="bg-[#0b0203] border border-red-800/50 rounded-2xl p-3.5 sm:p-5 mb-3.5 flex flex-col items-end justify-end min-h-[120px] sm:min-h-[140px] shadow-inner overflow-hidden">
+                <!-- Expressão anterior (ex: 5 + 3 =) -->
+                <div id="expression-display" class="custom-scroll text-red-300/80 text-sm sm:text-base font-medium w-full text-right overflow-x-auto whitespace-nowrap min-h-[24px] mb-1">
+                    
+                </div>
+                <!-- Número/Expressão Atual: Grande, branco nítido e super legível -->
+                <div id="result-display" class="custom-scroll text-white text-4xl sm:text-5xl font-bold tracking-tight w-full text-right overflow-x-auto whitespace-nowrap leading-tight">
+                    0
+                </div>
+                <!-- Pré-visualização em tempo real -->
+                <div id="preview-display" class="text-red-400 text-sm sm:text-base font-semibold w-full text-right min-h-[22px] mt-1">
+                    
+                </div>
+            </div>
+
+            <!-- Secção de Funções Científicas (Compacta e muito clara) -->
+            <div class="grid grid-cols-5 gap-1.5 sm:gap-2 mb-2.5">
+                <!-- Linha Científica 1: Trigonometria e Logaritmos -->
+                <button data-fn="sin" id="btn-sin" class="calc-btn sci-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-100 font-semibold text-xs sm:text-sm">
+                    sin
+                </button>
+                <button data-fn="cos" id="btn-cos" class="calc-btn sci-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-100 font-semibold text-xs sm:text-sm">
+                    cos
+                </button>
+                <button data-fn="tan" id="btn-tan" class="calc-btn sci-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-100 font-semibold text-xs sm:text-sm">
+                    tan
+                </button>
+                <button data-fn="log" id="btn-log" class="calc-btn sci-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-100 font-semibold text-xs sm:text-sm">
+                    log
+                </button>
+                <button data-fn="ln" id="btn-ln" class="calc-btn sci-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-100 font-semibold text-xs sm:text-sm">
+                    ln
+                </button>
+
+                <!-- Linha Científica 2: Raízes e Potências -->
+                <button data-fn="sqrt" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-white font-bold text-base sm:text-lg" title="Raiz Quadrada">
+                    √
+                </button>
+                <button data-fn="cbrt" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-white font-bold text-base sm:text-lg" title="Raiz Cúbica">
+                    ∛
+                </button>
+                <button data-fn="square" id="btn-pow2" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-100 font-semibold text-xs sm:text-sm" title="Ao Quadrado">
+                    x²
+                </button>
+                <button data-fn="cube" id="btn-pow3" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-100 font-semibold text-xs sm:text-sm" title="Ao Cubo">
+                    x³
+                </button>
+                <button data-value="^" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-100 font-semibold text-xs sm:text-sm" title="Potência x elevado a y">
+                    xʸ
+                </button>
+
+                <!-- Linha Científica 3: Fatorial, Fração, Valor Absoluto, Constantes -->
+                <button data-fn="fact" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-100 font-semibold text-xs sm:text-sm" title="Fatorial">
+                    n!
+                </button>
+                <button data-fn="inv" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-100 font-semibold text-xs sm:text-sm" title="Fração Inversa">
+                    1/x
+                </button>
+                <button data-fn="abs" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-100 font-semibold text-xs sm:text-sm" title="Valor Absoluto">
+                    |x|
+                </button>
+                <button data-value="π" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-300 font-bold text-base sm:text-lg" title="Constante Pi (3.14159...)">
+                    π
+                </button>
+                <button data-value="e" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-300 font-bold text-base sm:text-lg" title="Número de Euler (2.71828...)">
+                    e
+                </button>
+
+                <!-- Linha Científica 4: Exponenciais e Parênteses -->
+                <button data-fn="exp" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-100 font-semibold text-xs sm:text-sm" title="Exponencial e elevado a x">
+                    eˣ
+                </button>
+                <button data-fn="pow10" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-100 font-semibold text-xs sm:text-sm" title="10 elevado a x">
+                    10ˣ
+                </button>
+                <button data-value="(" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-white font-bold text-base sm:text-lg" title="Abrir Parênteses">
+                    (
+                </button>
+                <button data-value=")" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-white font-bold text-base sm:text-lg" title="Fechar Parênteses">
+                    )
+                </button>
+                <button data-action="negate" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-white font-bold text-sm sm:text-base" title="Trocar Sinal (±)">
+                    ±
+                </button>
+            </div>
+
+            <!-- Grelha Principal: Números Grandes + Operadores em Vermelho Vibrante -->
+            <div class="grid grid-cols-4 gap-2 sm:gap-2.5">
+                <!-- Linha 1: AC, Backspace, %, ÷ -->
+                <button data-action="clear" class="calc-btn h-14 sm:h-16 rounded-2xl bg-red-700 hover:bg-red-600 text-white font-bold text-lg sm:text-xl border border-red-400/30 btn-red-glow flex items-center justify-center">
+                    AC
+                </button>
+                <button data-action="backspace" aria-label="Apagar" class="calc-btn h-14 sm:h-16 rounded-2xl bg-neutral-800 hover:bg-neutral-700 text-red-300 font-bold text-xl sm:text-2xl border border-red-900/40 flex items-center justify-center">
+                    ⌫
+                </button>
+                <button data-value="%" class="calc-btn h-14 sm:h-16 rounded-2xl bg-neutral-800 hover:bg-neutral-700 text-red-300 font-bold text-xl sm:text-2xl border border-red-900/40 flex items-center justify-center">
+                    %
+                </button>
+                <button data-value="÷" class="calc-btn h-14 sm:h-16 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-bold text-2xl sm:text-3xl border border-red-400/40 btn-red-glow flex items-center justify-center">
+                    ÷
+                </button>
+
+                <!-- Linha 2: 7 8 9 × -->
+                <button data-value="7" class="calc-btn h-14 sm:h-16 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-2xl sm:text-3xl border border-white/10 flex items-center justify-center shadow-md">
+                    7
+                </button>
+                <button data-value="8" class="calc-btn h-14 sm:h-16 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-2xl sm:text-3xl border border-white/10 flex items-center justify-center shadow-md">
+                    8
+                </button>
+                <button data-value="9" class="calc-btn h-14 sm:h-16 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-2xl sm:text-3xl border border-white/10 flex items-center justify-center shadow-md">
+                    9
+                </button>
+                <button data-value="×" class="calc-btn h-14 sm:h-16 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-bold text-2xl sm:text-3xl border border-red-400/40 btn-red-glow flex items-center justify-center">
+                    ×
+                </button>
+
+                <!-- Linha 3: 4 5 6 − -->
+                <button data-value="4" class="calc-btn h-14 sm:h-16 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-2xl sm:text-3xl border border-white/10 flex items-center justify-center shadow-md">
+                    4
+                </button>
+                <button data-value="5" class="calc-btn h-14 sm:h-16 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-2xl sm:text-3xl border border-white/10 flex items-center justify-center shadow-md">
+                    5
+                </button>
+                <button data-value="6" class="calc-btn h-14 sm:h-16 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-2xl sm:text-3xl border border-white/10 flex items-center justify-center shadow-md">
+                    6
+                </button>
+                <button data-value="−" class="calc-btn h-14 sm:h-16 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-bold text-2xl sm:text-3xl border border-red-400/40 btn-red-glow flex items-center justify-center">
+                    −
+                </button>
+
+                <!-- Linha 4: 1 2 3 + -->
+                <button data-value="1" class="calc-btn h-14 sm:h-16 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-2xl sm:text-3xl border border-white/10 flex items-center justify-center shadow-md">
+                    1
+                </button>
+                <button data-value="2" class="calc-btn h-14 sm:h-16 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-2xl sm:text-3xl border border-white/10 flex items-center justify-center shadow-md">
+                    2
+                </button>
+                <button data-value="3" class="calc-btn h-14 sm:h-16 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-2xl sm:text-3xl border border-white/10 flex items-center justify-center shadow-md">
+                    3
+                </button>
+                <button data-value="+" class="calc-btn h-14 sm:h-16 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-bold text-2xl sm:text-3xl border border-red-400/40 btn-red-glow flex items-center justify-center">
+                    +
+                </button>
+
+                <!-- Linha 5: 0 (largo), ., = -->
+                <button data-value="0" class="calc-btn col-span-2 h-14 sm:h-16 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-2xl sm:text-3xl border border-white/10 flex items-center justify-start pl-8 shadow-md">
+                    0
+                </button>
+                <button data-value="." class="calc-btn h-14 sm:h-16 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-2xl sm:text-3xl border border-white/10 flex items-center justify-center shadow-md">
+                    .
+                </button>
+                <button data-action="equals" class="calc-btn h-14 sm:h-16 rounded-2xl bg-gradient-to-br from-red-500 to-rose-700 hover:from-red-400 hover:to-rose-600 text-white font-extrabold text-3xl border border-red-300/40 shadow-[0_6px_22px_rgba(239,68,68,0.45)] flex items-center justify-center">
+                    =
+                </button>
+            </div>
+        </section>
+
+        <!-- Painel de Histórico Clicável -->
+        <aside id="history-panel" class="hidden lg:flex glass-panel w-full lg:w-[320px] rounded-3xl p-4 sm:p-5 flex-col max-h-[420px] lg:max-h-none">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-red-900/50">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-red-200 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    Histórico
+                </h2>
+                <button id="clear-history-btn" type="button"
+                    class="calc-btn text-xs font-semibold text-red-300 hover:text-white bg-red-900/40 hover:bg-red-700 px-3 py-1.5 rounded-lg border border-red-700/40 disabled:opacity-30 disabled:cursor-not-allowed" disabled>
+                    Limpar
+                </button>
+            </div>
+
+            <!-- Lista de Cálculos Recentes -->
+            <div id="history-list" class="custom-scroll flex-1 overflow-y-auto space-y-2.5 pr-1">
+                <div id="empty-history-msg" class="h-full flex flex-col items-center justify-center text-center py-10 text-red-200/40">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mb-2 opacity-40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
+                    <p class="text-sm font-medium">Nenhuma conta ainda</p>
+                    <p class="text-xs mt-1 text-red-200/30">Clique num cálculo para reutilizar o resultado</p>
+                </div>
+            </div>
+
+            <!-- Dica de Atalhos de Teclado -->
+            <div class="hidden lg:block mt-4 pt-3 border-t border-red-900/40 text-[11px] text-red-200/50 text-center leading-relaxed">
+                Teclado: <span class="text-white/80 font-medium">0-9, +, -, *, /, ^, %, ( ), Enter, Backspace, Esc</span>
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- Motor Matemático Completo da Calculadora Científica -->
+    <script>
+        (function() {
+            // Referências do DOM
+            const expressionDisplay = document.getElementById('expression-display');
+            const resultDisplay = document.getElementById('result-display');
+            const previewDisplay = document.getElementById('preview-display');
+            const historyList = document.getElementById('history-list');
+            const emptyHistoryMsg = document.getElementById('empty-history-msg');
+            const clearHistoryBtn = document.getElementById('clear-history-btn');
+            const historyPanel = document.getElementById('history-panel');
+            const toggleHistoryMobileBtn = document.getElementById('toggle-history-mobile');
+            const mobileHistoryCount = document.getElementById('mobile-history-count');
+            const angleToggleBtn = document.getElementById('angle-toggle-btn');
+            const invToggleBtn = document.getElementById('inv-toggle-btn');
+
+            // Botões que mudam com INV
+            const btnSin = document.getElementById('btn-sin');
+            const btnCos = document.getElementById('btn-cos');
+            const btnTan = document.getElementById('btn-tan');
+
+            // Estado
+            let currentExpression = '';
+            let lastCalculated = false;
+            let angleMode = 'DEG'; // 'DEG' ou 'RAD'
+            let isInvMode = false;
+            let history = [];
+
+            const OPERATORS = ['+', '−', '×', '÷', '^'];
+
+            // Funções matemáticas auxiliares acessíveis no avaliador seguro
+            function toRad(val) {
+                return angleMode === 'DEG' ? (val * Math.PI) / 180 : val;
+            }
+            function fromRad(val) {
+                return angleMode === 'DEG' ? (val * 180) / Math.PI : val;
+            }
+
+            const MathHelpers = {
+                sin: (x) => Math.sin(toRad(x)),
+                cos: (x) => Math.cos(toRad(x)),
+                tan: (x) => {
+                    const rad = toRad(x);
+                    if (Math.abs(Math.cos(rad)) < 1e-12) return Infinity;
+                    return Math.tan(rad);
+                },
+                asin: (x) => (x < -1 || x > 1) ? NaN : fromRad(Math.asin(x)),
+                acos: (x) => (x < -1 || x > 1) ? NaN : fromRad(Math.acos(x)),
+                atan: (x) => fromRad(Math.atan(x)),
+                log: (x) => Math.log10(x),
+                ln: (x) => Math.log(x),
+                sqrt: (x) => Math.sqrt(x),
+                cbrt: (x) => Math.cbrt(x),
+                abs: (x) => Math.abs(x),
+                exp: (x) => Math.exp(x),
+                pow10: (x) => Math.pow(10, x),
+                fact: (n) => {
+                    if (n < 0 || !Number.isInteger(n)) return NaN;
+                    if (n > 170) return Infinity;
+                    let res = 1;
+                    for (let i = 2; i <= n; i++) res *= i;
+                    return res;
+                }
+            };
+
+            // Carrega/Guarda histórico localmente
+            function loadHistory() {
+                try {
+                    const saved = localStorage.getItem('calc_sci_red_history');
+                    if (saved) {
+                        history = JSON.parse(saved);
+                        renderHistory();
+                    }
+                } catch (e) {
+                    console.warn('Erro ao carregar histórico:', e);
+                }
+            }
+
+            function saveHistory() {
+                try {
+                    localStorage.setItem('calc_sci_red_history', JSON.stringify(history));
+                } catch (e) {
+                    console.warn('Erro ao guardar histórico:', e);
+                }
+            }
+
+            // Formatação limpa dos números
+            function formatNumber(num) {
+                if (typeof num !== 'number' || isNaN(num)) return 'Erro';
+                if (!isFinite(num)) return num > 0 ? '∞' : '-∞';
+
+                // Corrige imprecisões de ponto flutuante (ex: sin(180) = 0, 0.1+0.2 = 0.3)
+                const rounded = Math.round(num * 1e10) / 1e10;
+                if (Math.abs(rounded) === 0) return '0';
+                if (Math.abs(rounded) >= 1e12 || (Math.abs(rounded) > 0 && Math.abs(rounded) < 1e-7)) {
+                    return rounded.toExponential(5).replace(/\.?0+e/, 'e');
+                }
+                return rounded.toString();
+            }
+
+            // Fecha automaticamente parênteses abertos para pré-visualização e cálculo final
+            function autoCloseParens(expr) {
+                const openCount = (expr.match(/\(/g) || []).length;
+                const closeCount = (expr.match(/\)/g) || []).length;
+                if (openCount > closeCount) {
+                    return expr + ')'.repeat(openCount - closeCount);
+                }
+                return expr;
+            }
+
+            // Avalia a expressão matemática de forma segura
+            function evaluateExpression(rawExpr) {
+                if (!rawExpr || rawExpr.trim() === '') return null;
+
+                let expr = autoCloseParens(rawExpr.trim());
+
+                // Remove operador solto no final apenas para pré-visualização
+                while (expr.length > 0 && OPERATORS.includes(expr.slice(-1))) {
+                    expr = expr.slice(0, -1).trim();
+                }
+                if (!expr) return null;
+
+                // Substitui multiplicação implícita: 2π -> 2*π, 2(3) -> 2*(3), )( -> )*(, 2sin( -> 2*sin(
+                expr = expr
+                    .replace(/(\d|\)|π|e)\s*(π|e|\(|sin\(|cos\(|tan\(|sin⁻¹\(|cos⁻¹\(|tan⁻¹\(|log\(|ln\(|√\(|∛\(|abs\(|exp\(|10\^)/g, '$1*$2')
+                    .replace(/(\)|π|e)\s*(\d)/g, '$1*$2');
+
+                // Converte símbolos visuais para chamadas JavaScript / MathHelpers
+                expr = expr
+                    .replace(/×/g, '*')
+                    .replace(/÷/g, '/')
+                    .replace(/−/g, '-')
+                    .replace(/\^/g, '**')
+                    .replace(/π/g, 'Math.PI')
+                    .replace(/sin⁻¹\(/g, 'M.asin(')
+                    .replace(/cos⁻¹\(/g, 'M.acos(')
+                    .replace(/tan⁻¹\(/g, 'M.atan(')
+                    .replace(/sin\(/g, 'M.sin(')
+                    .replace(/cos\(/g, 'M.cos(')
+                    .replace(/tan\(/g, 'M.tan(')
+                    .replace(/log\(/g, 'M.log(')
+                    .replace(/ln\(/g, 'M.ln(')
+                    .replace(/√\(/g, 'M.sqrt(')
+                    .replace(/∛\(/g, 'M.cbrt(')
+                    .replace(/abs\(/g, 'M.abs(')
+                    .replace(/exp\(/g, 'M.exp(')
+                    // Número de Euler isolado (não parte de "exp" ou notação científica "1e+5")
+                    .replace(/\be\b/g, 'Math.E')
+                    // Porcentagem: X% -> (X/100)
+                    .replace(/(\d+(\.\d+)?)%/g, '($1/100)')
+                    // Fatorial: 5! -> M.fact(5)
+                    .replace(/(\d+(\.\d+)?)!/g, 'M.fact($1)');
+
+                try {
+                    const result = new Function('M', `'use strict'; return (${expr});`)(MathHelpers);
+                    if (typeof result === 'number') {
+                        return result;
+                    }
+                    return null;
+                } catch (err) {
+                    return null;
+                }
+            }
+
+            // Atualiza visor e ajusta tamanho da fonte dinamicamente
+            function updateDisplay() {
+                if (!currentExpression) {
+                    resultDisplay.textContent = '0';
+                    expressionDisplay.textContent = '';
+                    previewDisplay.textContent = '';
+                    resultDisplay.className = 'custom-scroll text-white text-4xl sm:text-5xl font-bold tracking-tight w-full text-right overflow-x-auto whitespace-nowrap leading-tight';
+                    return;
+                }
+
+                resultDisplay.textContent = currentExpression;
+
+                // Ajusta tamanho da fonte conforme o comprimento da expressão
+                const len = currentExpression.length;
+                if (len > 18) {
+                    resultDisplay.className = 'custom-scroll text-white text-xl sm:text-2xl font-bold tracking-tight w-full text-right overflow-x-auto whitespace-nowrap leading-tight';
+                } else if (len > 12) {
+                    resultDisplay.className = 'custom-scroll text-white text-2xl sm:text-3xl font-bold tracking-tight w-full text-right overflow-x-auto whitespace-nowrap leading-tight';
+                } else if (len > 8) {
+                    resultDisplay.className = 'custom-scroll text-white text-3xl sm:text-4xl font-bold tracking-tight w-full text-right overflow-x-auto whitespace-nowrap leading-tight';
+                } else {
+                    resultDisplay.className = 'custom-scroll text-white text-4xl sm:text-5xl font-bold tracking-tight w-full text-right overflow-x-auto whitespace-nowrap leading-tight';
+                }
+
+                // Pré-visualização em tempo real
+                if (!lastCalculated) {
+                    const previewVal = evaluateExpression(currentExpression);
+                    if (previewVal !== null && !isNaN(previewVal)) {
+                        const formatted = formatNumber(previewVal);
+                        if (formatted !== currentExpression && formatted !== 'Erro') {
+                            previewDisplay.textContent = '= ' + formatted;
+                        } else {
+                            previewDisplay.textContent = '';
+                        }
+                    } else {
+                        previewDisplay.textContent = '';
+                    }
+                } else {
+                    previewDisplay.textContent = '';
+                }
+
+                // Mantém o visor rolado para o final
+                resultDisplay.scrollLeft = resultDisplay.scrollWidth;
+            }
+
+            // Insere número, operador ou constante
+            function appendValue(val) {
+                const lastChar = currentExpression.slice(-1);
+
+                // Se acabou de calcular e digita número, ponto ou constante, começa nova conta
+                if (lastCalculated && !OPERATORS.includes(val) && val !== '%' && val !== '!') {
+                    currentExpression = val === '.' ? '0.' : val;
+                    expressionDisplay.textContent = '';
+                    lastCalculated = false;
+                    updateDisplay();
+                    return;
+                }
+
+                if (lastCalculated && (OPERATORS.includes(val) || val === '%' || val === '!')) {
+                    lastCalculated = false;
+                    expressionDisplay.textContent = '';
+                }
+
+                // Evita múltiplos pontos no mesmo número
+                if (val === '.') {
+                    const parts = currentExpression.split(/[+−×÷^()]/);
+                    const lastPart = parts[parts.length - 1];
+                    if (lastPart.includes('.')) return;
+                    if (lastPart === '') {
+                        currentExpression += '0.';
+                        updateDisplay();
+                        return;
+                    }
+                }
+
+                // Substitui operador repetido
+                if (OPERATORS.includes(val)) {
+                    if (currentExpression === '') {
+                        if (val === '−') {
+                            currentExpression = '−';
+                            updateDisplay();
+                        }
+                        return;
+                    }
+                    if (OPERATORS.includes(lastChar)) {
+                        currentExpression = currentExpression.slice(0, -1) + val;
+                        updateDisplay();
+                        return;
+                    }
+                }
+
+                currentExpression += val;
+                updateDisplay();
+            }
+
+            // Insere função científica
+            function handleFunction(fn) {
+                if (lastCalculated && ['square', 'cube', 'fact', 'inv'].includes(fn)) {
+                    lastCalculated = false;
+                    expressionDisplay.textContent = '';
+                } else if (lastCalculated) {
+                    currentExpression = '';
+                    expressionDisplay.textContent = '';
+                    lastCalculated = false;
+                }
+
+                switch (fn) {
+                    case 'sin':
+                        currentExpression += isInvMode ? 'sin⁻¹(' : 'sin(';
+                        break;
+                    case 'cos':
+                        currentExpression += isInvMode ? 'cos⁻¹(' : 'cos(';
+                        break;
+                    case 'tan':
+                        currentExpression += isInvMode ? 'tan⁻¹(' : 'tan(';
+                        break;
+                    case 'log':
+                        currentExpression += 'log(';
+                        break;
+                    case 'ln':
+                        currentExpression += 'ln(';
+                        break;
+                    case 'sqrt':
+                        currentExpression += '√(';
+                        break;
+                    case 'cbrt':
+                        currentExpression += '∛(';
+                        break;
+                    case 'abs':
+                        currentExpression += 'abs(';
+                        break;
+                    case 'exp':
+                        currentExpression += 'exp(';
+                        break;
+                    case 'pow10':
+                        currentExpression += '10^(';
+                        break;
+                    case 'square':
+                        if (currentExpression) currentExpression += '^2';
+                        break;
+                    case 'cube':
+                        if (currentExpression) currentExpression += '^3';
+                        break;
+                    case 'fact':
+                        if (currentExpression && !OPERATORS.includes(currentExpression.slice(-1))) {
+                            currentExpression += '!';
+                        }
+                        break;
+                    case 'inv':
+                        if (currentExpression) {
+                            currentExpression = `1÷(${currentExpression})`;
+                        } else {
+                            currentExpression = '1÷(';
+                        }
+                        break;
+                }
+                updateDisplay();
+            }
+
+            // Troca o sinal do número/expressão atual (±)
+            function negateCurrent() {
+                if (!currentExpression) {
+                    currentExpression = '−';
+                } else if (currentExpression.startsWith('−(') && currentExpression.endsWith(')')) {
+                    currentExpression = currentExpression.slice(2, -1);
+                } else if (currentExpression.startsWith('−')) {
+                    currentExpression = currentExpression.slice(1);
+                } else {
+                    currentExpression = '−(' + currentExpression + ')';
+                }
+                lastCalculated = false;
+                updateDisplay();
+            }
+
+            // Limpar tudo (AC)
+            function clearAll() {
+                currentExpression = '';
+                expressionDisplay.textContent = '';
+                previewDisplay.textContent = '';
+                lastCalculated = false;
+                updateDisplay();
+            }
+
+            // Apagar último caractere ou função inteira (⌫)
+            function backspace() {
+                if (lastCalculated) {
+                    clearAll();
+                    return;
+                }
+                const tokens = ['sin⁻¹(', 'cos⁻¹(', 'tan⁻¹(', 'sin(', 'cos(', 'tan(', 'log(', 'ln(', '√(', '∛(', 'abs(', 'exp('];
+                for (const t of tokens) {
+                    if (currentExpression.endsWith(t)) {
+                        currentExpression = currentExpression.slice(0, -t.length);
+                        updateDisplay();
+                        return;
+                    }
+                }
+                currentExpression = currentExpression.slice(0, -1);
+                updateDisplay();
+            }
+
+            // Calcula o resultado final (=)
+            function calculateEquals() {
+                if (!currentExpression) return;
+
+                const closedExpr = autoCloseParens(currentExpression);
+                const rawResult = evaluateExpression(closedExpr);
+
+                if (rawResult === null || isNaN(rawResult)) {
+                    expressionDisplay.textContent = closedExpr + ' =';
+                    resultDisplay.textContent = 'Erro';
+                    previewDisplay.textContent = 'Expressão inválida';
+                    currentExpression = '';
+                    lastCalculated = true;
+                    return;
+                }
+
+                const formatted = formatNumber(rawResult);
+                if (formatted !== closedExpr) {
+                    addToHistory(closedExpr, formatted);
+                }
+
+                expressionDisplay.textContent = closedExpr + ' =';
+                currentExpression = formatted;
+                lastCalculated = true;
+                updateDisplay();
+            }
+
+            // Histórico
+            function addToHistory(expression, result) {
+                history.unshift({ expression, result });
+                if (history.length > 25) history.pop();
+                saveHistory();
+                renderHistory();
+            }
+
+            function renderHistory() {
+                mobileHistoryCount.textContent = history.length;
+
+                if (history.length === 0) {
+                    emptyHistoryMsg.style.display = 'flex';
+                    clearHistoryBtn.disabled = true;
+                    Array.from(historyList.children).forEach(child => {
+                        if (child.id !== 'empty-history-msg') child.remove();
+                    });
+                    return;
+                }
+
+                emptyHistoryMsg.style.display = 'none';
+                clearHistoryBtn.disabled = false;
+
+                historyList.innerHTML = '';
+                historyList.appendChild(emptyHistoryMsg);
+
+                history.forEach(item => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'calc-btn w-full text-right p-3 rounded-2xl bg-red-950/50 hover:bg-red-900/70 border border-red-800/40 hover:border-red-500/70 flex flex-col items-end';
+                    btn.title = 'Clique para reutilizar este resultado';
+                    btn.innerHTML = `
+                        <span class="text-xs text-red-200/70 break-all">${item.expression} =</span>
+                        <span class="text-xl font-bold text-white mt-0.5">${item.result}</span>
+                    `;
+                    btn.addEventListener('click', () => {
+                        currentExpression = item.result;
+                        expressionDisplay.textContent = item.expression + ' =';
+                        lastCalculated = true;
+                        updateDisplay();
+                    });
+                    historyList.appendChild(btn);
+                });
+            }
+
+            // Eventos de Clique nos Botões
+            document.querySelectorAll('[data-value]').forEach(btn => {
+                btn.addEventListener('click', () => appendValue(btn.getAttribute('data-value')));
+            });
+
+            document.querySelectorAll('[data-fn]').forEach(btn => {
+                btn.addEventListener('click', () => handleFunction(btn.getAttribute('data-fn')));
+            });
+
+            document.querySelectorAll('[data-action]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const action = btn.getAttribute('data-action');
+                    if (action === 'clear') clearAll();
+                    else if (action === 'backspace') backspace();
+                    else if (action === 'equals') calculateEquals();
+                    else if (action === 'negate') negateCurrent();
+                });
+            });
+
+            // Alternador DEG / RAD
+            angleToggleBtn.addEventListener('click', () => {
+                angleMode = angleMode === 'DEG' ? 'RAD' : 'DEG';
+                angleToggleBtn.textContent = angleMode;
+                angleToggleBtn.classList.toggle('bg-red-600', angleMode === 'RAD');
+                angleToggleBtn.classList.toggle('text-white', angleMode === 'RAD');
+                updateDisplay();
+            });
+
+            // Alternador INV (Inversas)
+            invToggleBtn.addEventListener('click', () => {
+                isInvMode = !isInvMode;
+                invToggleBtn.classList.toggle('bg-red-600', isInvMode);
+                invToggleBtn.classList.toggle('text-white', isInvMode);
+                btnSin.textContent = isInvMode ? 'sin⁻¹' : 'sin';
+                btnCos.textContent = isInvMode ? 'cos⁻¹' : 'cos';
+                btnTan.textContent = isInvMode ? 'tan⁻¹' : 'tan';
+            });
+
+            // Limpar histórico
+            clearHistoryBtn.addEventListener('click', () => {
+                history = [];
+                saveHistory();
+                renderHistory();
+            });
+
+            // Toggle histórico no telemóvel
+            toggleHistoryMobileBtn.addEventListener('click', () => {
+                historyPanel.classList.toggle('hidden');
+                historyPanel.classList.toggle('flex');
+                if (!historyPanel.classList.contains('hidden')) {
+                    historyPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            });
+
+            // Suporte total a teclado físico
+            window.addEventListener('keydown', (e) => {
+                const key = e.key;
+                if (/^[0-9]$/.test(key)) appendValue(key);
+                else if (key === '.' || key === ',') appendValue('.');
+                else if (key === '+') appendValue('+');
+                else if (key === '-') appendValue('−');
+                else if (key === '*') appendValue('×');
+                else if (key === '/') {
+                    e.preventDefault();
+                    appendValue('÷');
+                }
+                else if (key === '^') appendValue('^');
+                else if (key === '%') appendValue('%');
+                else if (key === '!') handleFunction('fact');
+                else if (key === '(' || key === ')') appendValue(key);
+                else if (key === 'Enter' || key === '=') {
+                    e.preventDefault();
+                    calculateEquals();
+                }
+                else if (key === 'Backspace') backspace();
+                else if (key === 'Escape') clearAll();
+            });
+
+            // Inicialização
+            loadHistory();
+            updateDisplay();
+        })();
+    </script>
+</body>
+</html>
+``````html
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Calculadora Científica Vermelha</title>
+    <!-- Tailwind CSS para layout responsivo e moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonte Inter para máxima legibilidade dos números -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        crimson: {
+                            950: '#1f0507',
+                            900: '#3a080d',
+                            800: '#640c15',
+                            700: '#8b0e1a',
+                            600: '#b91c1c',
+                            500: '#dc2626',
+                            400: '#ef4444',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Fundo elegante com gradiente vermelho profundo e preto */
+        body {
+            background: radial-gradient(circle at top right, #450a0a 0%, #170406 45%, #090304 100%);
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        /* Feedback tátil suave e responsivo para todos os botões */
+        .calc-btn {
+            transition: transform 0.08s ease, background-color 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .calc-btn:active {
+            transform: scale(0.93);
+            filter: brightness(1.18);
+        }
+
+        /* Scrollbar discreta e personalizada em vermelho escuro */
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(220, 38, 38, 0.45);
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(239, 68, 68, 0.75);
+        }
+
+        /* Efeito de vidro escuro com contorno carmesim */
+        .glass-panel {
+            background: rgba(20, 6, 8, 0.88);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(220, 38, 38, 0.28);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(185, 28, 28, 0.12);
+        }
+
+        /* Brilho sutil nos botões de destaque vermelho */
+        .btn-red-glow {
+            box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
+        }
+    </style>
+</head>
+<body class="text-white min-h-screen flex items-center justify-center p-2 sm:p-4 md:p-6">
+
+    <!-- Contentor Principal: Lado a lado em ecrãs maiores, empilhado no telemóvel -->
+    <main class="w-full max-w-5xl flex flex-col lg:flex-row gap-4 items-stretch justify-center">
+
+        <!-- Painel da Calculadora Científica -->
+        <section class="glass-panel w-full lg:w-[540px] rounded-3xl p-3 sm:p-5 flex flex-col justify-between">
+
+            <!-- Cabeçalho: Marca, Alternador DEG/RAD, INV e Histórico Mobile -->
+            <header class="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_10px_#ef4444] animate-pulse"></span>
+                    <h1 class="text-xs sm:text-sm font-bold uppercase tracking-widest text-red-400">
+                        Científica <span class="text-white/90">Red</span>
+                    </h1>
+                </div>
+
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <!-- Alternador DEG / RAD -->
+                    <button id="angle-toggle-btn" type="button" title="Alternar entre Graus (DEG) e Radianos (RAD)"
+                        class="calc-btn text-xs font-bold px-3 py-1.5 rounded-full bg-red-900/70 hover:bg-red-800 border border-red-500/40 text-red-200 tracking-wider">
+                        DEG
+                    </button>
+
+                    <!-- Alternador de Funções Inversas (2nd / INV) -->
+                    <button id="inv-toggle-btn" type="button" title="Mostrar funções inversas (sin⁻¹, cos⁻¹, tan⁻¹, eˣ, 10ˣ, x³)"
+                        class="calc-btn text-xs font-bold px-3 py-1.5 rounded-full bg-neutral-800/90 hover:bg-neutral-700 border border-red-500/30 text-neutral-200 tracking-wider">
+                        INV
+                    </button>
+
+                    <!-- Botão Histórico (visível apenas em ecrãs menores que lg) -->
+                    <button id="toggle-history-mobile" type="button"
+                        class="lg:hidden calc-btn text-xs font-semibold px-3 py-1.5 rounded-full bg-red-950/90 hover:bg-red-900 border border-red-600/40 text-white flex items-center gap-1">
+                        Histórico (<span id="mobile-history-count">0</span>)
+                    </button>
+                </div>
+            </header>
+
+            <!-- Visor (Display) de Alto Contraste -->
+            <div class="bg-[#0b0203] border border-red-800/50 rounded-2xl p-3.5 sm:p-5 mb-3.5 flex flex-col items-end justify-end min-h-[120px] sm:min-h-[140px] shadow-inner overflow-hidden">
+                <!-- Expressão anterior (ex: 5 + 3 =) -->
+                <div id="expression-display" class="custom-scroll text-red-300/80 text-sm sm:text-base font-medium w-full text-right overflow-x-auto whitespace-nowrap min-h-[24px] mb-1">
+                    
+                </div>
+                <!-- Número/Expressão Atual: Grande, branco nítido e super legível -->
+                <div id="result-display" class="custom-scroll text-white text-4xl sm:text-5xl font-bold tracking-tight w-full text-right overflow-x-auto whitespace-nowrap leading-tight">
+                    0
+                </div>
+                <!-- Pré-visualização em tempo real -->
+                <div id="preview-display" class="text-red-400 text-sm sm:text-base font-semibold w-full text-right min-h-[22px] mt-1">
+                    
+                </div>
+            </div>
+
+            <!-- Secção de Funções Científicas (Compacta e muito clara) -->
+            <div class="grid grid-cols-5 gap-1.5 sm:gap-2 mb-2.5">
+                <!-- Linha Científica 1: Trigonometria e Logaritmos -->
+                <button data-fn="sin" id="btn-sin" class="calc-btn sci-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-100 font-semibold text-xs sm:text-sm">
+                    sin
+                </button>
+                <button data-fn="cos" id="btn-cos" class="calc-btn sci-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-100 font-semibold text-xs sm:text-sm">
+                    cos
+                </button>
+                <button data-fn="tan" id="btn-tan" class="calc-btn sci-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-100 font-semibold text-xs sm:text-sm">
+                    tan
+                </button>
+                <button data-fn="log" id="btn-log" class="calc-btn sci-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-100 font-semibold text-xs sm:text-sm">
+                    log
+                </button>
+                <button data-fn="ln" id="btn-ln" class="calc-btn sci-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-100 font-semibold text-xs sm:text-sm">
+                    ln
+                </button>
+
+                <!-- Linha Científica 2: Raízes e Potências -->
+                <button data-fn="sqrt" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-white font-bold text-base sm:text-lg" title="Raiz Quadrada">
+                    √
+                </button>
+                <button data-fn="cbrt" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-white font-bold text-base sm:text-lg" title="Raiz Cúbica">
+                    ∛
+                </button>
+                <button data-fn="square" id="btn-pow2" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-100 font-semibold text-xs sm:text-sm" title="Ao Quadrado">
+                    x²
+                </button>
+                <button data-fn="cube" id="btn-pow3" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-100 font-semibold text-xs sm:text-sm" title="Ao Cubo">
+                    x³
+                </button>
+                <button data-value="^" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-100 font-semibold text-xs sm:text-sm" title="Potência x elevado a y">
+                    xʸ
+                </button>
+
+                <!-- Linha Científica 3: Fatorial, Fração, Valor Absoluto, Constantes -->
+                <button data-fn="fact" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-100 font-semibold text-xs sm:text-sm" title="Fatorial">
+                    n!
+                </button>
+                <button data-fn="inv" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-100 font-semibold text-xs sm:text-sm" title="Fração Inversa">
+                    1/x
+                </button>
+                <button data-fn="abs" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-100 font-semibold text-xs sm:text-sm" title="Valor Absoluto">
+                    |x|
+                </button>
+                <button data-value="π" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-300 font-bold text-base sm:text-lg" title="Constante Pi (3.14159...)">
+                    π
+                </button>
+                <button data-value="e" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-300 font-bold text-base sm:text-lg" title="Número de Euler (2.71828...)">
+                    e
+                </button>
+
+                <!-- Linha Científica 4: Exponenciais e Parênteses -->
+                <button data-fn="exp" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-100 font-semibold text-xs sm:text-sm" title="Exponencial e elevado a x">
+                    eˣ
+                </button>
+                <button data-fn="pow10" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-red-100 font-semibold text-xs sm:text-sm" title="10 elevado a x">
+                    10ˣ
+                </button>
+                <button data-value="(" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-white font-bold text-base sm:text-lg" title="Abrir Parênteses">
+                    (
+                </button>
+                <button data-value=")" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-white font-bold text-base sm:text-lg" title="Fechar Parênteses">
+                    )
+                </button>
+                <button data-action="negate" class="calc-btn h-11 sm:h-12 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-red-800/40 text-white font-bold text-sm sm:text-base" title="Trocar Sinal (±)">
+                    ±
+                </button>
+            </div>
+
+            <!-- Grelha Principal: Números Grandes + Operadores em Vermelho Vibrante -->
+            <div class="grid grid-cols-4 gap-2 sm:gap-2.5">
+                <!-- Linha 1: AC, Backspace, %, ÷ -->
+                <button data-action="clear" class="calc-btn h-14 sm:h-16 rounded-2xl bg-red-700 hover:bg-red-600 text-white font-bold text-lg sm:text-xl border border-red-400/30 btn-red-glow flex items-center justify-center">
+                    AC
+                </button>
+                <button data-action="backspace" aria-label="Apagar" class="calc-btn h-14 sm:h-16 rounded-2xl bg-neutral-800 hover:bg-neutral-700 text-red-300 font-bold text-xl sm:text-2xl border border-red-900/40 flex items-center justify-center">
+                    ⌫
+                </button>
+                <button data-value="%" class="calc-btn h-14 sm:h-16 rounded-2xl bg-neutral-800 hover:bg-neutral-700 text-red-300 font-bold text-xl sm:text-2xl border border-red-900/40 flex items-center justify-center">
+                    %
+                </button>
+                <button data-value="÷" class="calc-btn h-14 sm:h-16 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-bold text-2xl sm:text-3xl border border-red-400/40 btn-red-glow flex items-center justify-center">
+                    ÷
+                </button>
+
+                <!-- Linha 2: 7 8 9 × -->
+                <button data-value="7" class="calc-btn h-14 sm:h-16 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-2xl sm:text-3xl border border-white/10 flex items-center justify-center shadow-md">
+                    7
+                </button>
+                <button data-value="8" class="calc-btn h-14 sm:h-16 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-2xl sm:text-3xl border border-white/10 flex items-center justify-center shadow-md">
+                    8
+                </button>
+                <button data-value="9" class="calc-btn h-14 sm:h-16 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-2xl sm:text-3xl border border-white/10 flex items-center justify-center shadow-md">
+                    9
+                </button>
+                <button data-value="×" class="calc-btn h-14 sm:h-16 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-bold text-2xl sm:text-3xl border border-red-400/40 btn-red-glow flex items-center justify-center">
+                    ×
+                </button>
+
+                <!-- Linha 3: 4 5 6 − -->
+                <button data-value="4" class="calc-btn h-14 sm:h-16 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-2xl sm:text-3xl border border-white/10 flex items-center justify-center shadow-md">
+                    4
+                </button>
+                <button data-value="5" class="calc-btn h-14 sm:h-16 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-2xl sm:text-3xl border border-white/10 flex items-center justify-center shadow-md">
+                    5
+                </button>
+                <button data-value="6" class="calc-btn h-14 sm:h-16 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-2xl sm:text-3xl border border-white/10 flex items-center justify-center shadow-md">
+                    6
+                </button>
+                <button data-value="−" class="calc-btn h-14 sm:h-16 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-bold text-2xl sm:text-3xl border border-red-400/40 btn-red-glow flex items-center justify-center">
+                    −
+                </button>
+
+                <!-- Linha 4: 1 2 3 + -->
+                <button data-value="1" class="calc-btn h-14 sm:h-16 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-2xl sm:text-3xl border border-white/10 flex items-center justify-center shadow-md">
+                    1
+                </button>
+                <button data-value="2" class="calc-btn h-14 sm:h-16 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-2xl sm:text-3xl border border-white/10 flex items-center justify-center shadow-md">
+                    2
+                </button>
+                <button data-value="3" class="calc-btn h-14 sm:h-16 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-2xl sm:text-3xl border border-white/10 flex items-center justify-center shadow-md">
+                    3
+                </button>
+                <button data-value="+" class="calc-btn h-14 sm:h-16 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-bold text-2xl sm:text-3xl border border-red-400/40 btn-red-glow flex items-center justify-center">
+                    +
+                </button>
+
+                <!-- Linha 5: 0 (largo), ., = -->
+                <button data-value="0" class="calc-btn col-span-2 h-14 sm:h-16 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-2xl sm:text-3xl border border-white/10 flex items-center justify-start pl-8 shadow-md">
+                    0
+                </button>
+                <button data-value="." class="calc-btn h-14 sm:h-16 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-2xl sm:text-3xl border border-white/10 flex items-center justify-center shadow-md">
+                    .
+                </button>
+                <button data-action="equals" class="calc-btn h-14 sm:h-16 rounded-2xl bg-gradient-to-br from-red-500 to-rose-700 hover:from-red-400 hover:to-rose-600 text-white font-extrabold text-3xl border border-red-300/40 shadow-[0_6px_22px_rgba(239,68,68,0.45)] flex items-center justify-center">
+                    =
+                </button>
+            </div>
+        </section>
+
+        <!-- Painel de Histórico Clicável -->
+        <aside id="history-panel" class="hidden lg:flex glass-panel w-full lg:w-[320px] rounded-3xl p-4 sm:p-5 flex-col max-h-[420px] lg:max-h-none">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-red-900/50">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-red-200 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    Histórico
+                </h2>
+                <button id="clear-history-btn" type="button"
+                    class="calc-btn text-xs font-semibold text-red-300 hover:text-white bg-red-900/40 hover:bg-red-700 px-3 py-1.5 rounded-lg border border-red-700/40 disabled:opacity-30 disabled:cursor-not-allowed" disabled>
+                    Limpar
+                </button>
+            </div>
+
+            <!-- Lista de Cálculos Recentes -->
+            <div id="history-list" class="custom-scroll flex-1 overflow-y-auto space-y-2.5 pr-1">
+                <div id="empty-history-msg" class="h-full flex flex-col items-center justify-center text-center py-10 text-red-200/40">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mb-2 opacity-40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
+                    <p class="text-sm font-medium">Nenhuma conta ainda</p>
+                    <p class="text-xs mt-1 text-red-200/30">Clique num cálculo para reutilizar o resultado</p>
+                </div>
+            </div>
+
+            <!-- Dica de Atalhos de Teclado -->
+            <div class="hidden lg:block mt-4 pt-3 border-t border-red-900/40 text-[11px] text-red-200/50 text-center leading-relaxed">
+                Teclado: <span class="text-white/80 font-medium">0-9, +, -, *, /, ^, %, ( ), Enter, Backspace, Esc</span>
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- Motor Matemático Completo da Calculadora Científica -->
+    <script>
+        (function() {
+            // Referências do DOM
+            const expressionDisplay = document.getElementById('expression-display');
+            const resultDisplay = document.getElementById('result-display');
+            const previewDisplay = document.getElementById('preview-display');
+            const historyList = document.getElementById('history-list');
+            const emptyHistoryMsg = document.getElementById('empty-history-msg');
+            const clearHistoryBtn = document.getElementById('clear-history-btn');
+            const historyPanel = document.getElementById('history-panel');
+            const toggleHistoryMobileBtn = document.getElementById('toggle-history-mobile');
+            const mobileHistoryCount = document.getElementById('mobile-history-count');
+            const angleToggleBtn = document.getElementById('angle-toggle-btn');
+            const invToggleBtn = document.getElementById('inv-toggle-btn');
+
+            // Botões que mudam com INV
+            const btnSin = document.getElementById('btn-sin');
+            const btnCos = document.getElementById('btn-cos');
+            const btnTan = document.getElementById('btn-tan');
+
+            // Estado
+            let currentExpression = '';
+            let lastCalculated = false;
+            let angleMode = 'DEG'; // 'DEG' ou 'RAD'
+            let isInvMode = false;
+            let history = [];
+
+            const OPERATORS = ['+', '−', '×', '÷', '^'];
+
+            // Funções matemáticas auxiliares acessíveis no avaliador seguro
+            function toRad(val) {
+                return angleMode === 'DEG' ? (val * Math.PI) / 180 : val;
+            }
+            function fromRad(val) {
+                return angleMode === 'DEG' ? (val * 180) / Math.PI : val;
+            }
+
+            const MathHelpers = {
+                sin: (x) => Math.sin(toRad(x)),
+                cos: (x) => Math.cos(toRad(x)),
+                tan: (x) => {
+                    const rad = toRad(x);
+                    if (Math.abs(Math.cos(rad)) < 1e-12) return Infinity;
+                    return Math.tan(rad);
+                },
+                asin: (x) => (x < -1 || x > 1) ? NaN : fromRad(Math.asin(x)),
+                acos: (x) => (x < -1 || x > 1) ? NaN : fromRad(Math.acos(x)),
+                atan: (x) => fromRad(Math.atan(x)),
+                log: (x) => Math.log10(x),
+                ln: (x) => Math.log(x),
+                sqrt: (x) => Math.sqrt(x),
+                cbrt: (x) => Math.cbrt(x),
+                abs: (x) => Math.abs(x),
+                exp: (x) => Math.exp(x),
+                pow10: (x) => Math.pow(10, x),
+                fact: (n) => {
+                    if (n < 0 || !Number.isInteger(n)) return NaN;
+                    if (n > 170) return Infinity;
+                    let res = 1;
+                    for (let i = 2; i <= n; i++) res *= i;
+                    return res;
+                }
+            };
+
+            // Carrega/Guarda histórico localmente
+            function loadHistory() {
+                try {
+                    const saved = localStorage.getItem('calc_sci_red_history');
+                    if (saved) {
+                        history = JSON.parse(saved);
+                        renderHistory();
+                    }
+                } catch (e) {
+                    console.warn('Erro ao carregar histórico:', e);
+                }
+            }
+
+            function saveHistory() {
+                try {
+                    localStorage.setItem('calc_sci_red_history', JSON.stringify(history));
+                } catch (e) {
+                    console.warn('Erro ao guardar histórico:', e);
+                }
+            }
+
+            // Formatação limpa dos números
+            function formatNumber(num) {
+                if (typeof num !== 'number' || isNaN(num)) return 'Erro';
+                if (!isFinite(num)) return num > 0 ? '∞' : '-∞';
+
+                // Corrige imprecisões de ponto flutuante (ex: sin(180) = 0, 0.1+0.2 = 0.3)
+                const rounded = Math.round(num * 1e10) / 1e10;
+                if (Math.abs(rounded) === 0) return '0';
+                if (Math.abs(rounded) >= 1e12 || (Math.abs(rounded) > 0 && Math.abs(rounded) < 1e-7)) {
+                    return rounded.toExponential(5).replace(/\.?0+e/, 'e');
+                }
+                return rounded.toString();
+            }
+
+            // Fecha automaticamente parênteses abertos para pré-visualização e cálculo final
+            function autoCloseParens(expr) {
+                const openCount = (expr.match(/\(/g) || []).length;
+                const closeCount = (expr.match(/\)/g) || []).length;
+                if (openCount > closeCount) {
+                    return expr + ')'.repeat(openCount - closeCount);
+                }
+                return expr;
+            }
+
+            // Avalia a expressão matemática de forma segura
+            function evaluateExpression(rawExpr) {
+                if (!rawExpr || rawExpr.trim() === '') return null;
+
+                let expr = autoCloseParens(rawExpr.trim());
+
+                // Remove operador solto no final apenas para pré-visualização
+                while (expr.length > 0 && OPERATORS.includes(expr.slice(-1))) {
+                    expr = expr.slice(0, -1).trim();
+                }
+                if (!expr) return null;
+
+                // Substitui multiplicação implícita: 2π -> 2*π, 2(3) -> 2*(3), )( -> )*(, 2sin( -> 2*sin(
+                expr = expr
+                    .replace(/(\d|\)|π|e)\s*(π|e|\(|sin\(|cos\(|tan\(|sin⁻¹\(|cos⁻¹\(|tan⁻¹\(|log\(|ln\(|√\(|∛\(|abs\(|exp\(|10\^)/g, '$1*$2')
+                    .replace(/(\)|π|e)\s*(\d)/g, '$1*$2');
+
+                // Converte símbolos visuais para chamadas JavaScript / MathHelpers
+                expr = expr
+                    .replace(/×/g, '*')
+                    .replace(/÷/g, '/')
+                    .replace(/−/g, '-')
+                    .replace(/\^/g, '**')
+                    .replace(/π/g, 'Math.PI')
+                    .replace(/sin⁻¹\(/g, 'M.asin(')
+                    .replace(/cos⁻¹\(/g, 'M.acos(')
+                    .replace(/tan⁻¹\(/g, 'M.atan(')
+                    .replace(/sin\(/g, 'M.sin(')
+                    .replace(/cos\(/g, 'M.cos(')
+                    .replace(/tan\(/g, 'M.tan(')
+                    .replace(/log\(/g, 'M.log(')
+                    .replace(/ln\(/g, 'M.ln(')
+                    .replace(/√\(/g, 'M.sqrt(')
+                    .replace(/∛\(/g, 'M.cbrt(')
+                    .replace(/abs\(/g, 'M.abs(')
+                    .replace(/exp\(/g, 'M.exp(')
+                    // Número de Euler isolado (não parte de "exp" ou notação científica "1e+5")
+                    .replace(/\be\b/g, 'Math.E')
+                    // Porcentagem: X% -> (X/100)
+                    .replace(/(\d+(\.\d+)?)%/g, '($1/100)')
+                    // Fatorial: 5! -> M.fact(5)
+                    .replace(/(\d+(\.\d+)?)!/g, 'M.fact($1)');
+
+                try {
+                    const result = new Function('M', `'use strict'; return (${expr});`)(MathHelpers);
+                    if (typeof result === 'number') {
+                        return result;
+                    }
+                    return null;
+                } catch (err) {
+                    return null;
+                }
+            }
+
+            // Atualiza visor e ajusta tamanho da fonte dinamicamente
+            function updateDisplay() {
+                if (!currentExpression) {
+                    resultDisplay.textContent = '0';
+                    expressionDisplay.textContent = '';
+                    previewDisplay.textContent = '';
+                    resultDisplay.className = 'custom-scroll text-white text-4xl sm:text-5xl font-bold tracking-tight w-full text-right overflow-x-auto whitespace-nowrap leading-tight';
+                    return;
+                }
+
+                resultDisplay.textContent = currentExpression;
+
+                // Ajusta tamanho da fonte conforme o comprimento da expressão
+                const len = currentExpression.length;
+                if (len > 18) {
+                    resultDisplay.className = 'custom-scroll text-white text-xl sm:text-2xl font-bold tracking-tight w-full text-right overflow-x-auto whitespace-nowrap leading-tight';
+                } else if (len > 12) {
+                    resultDisplay.className = 'custom-scroll text-white text-2xl sm:text-3xl font-bold tracking-tight w-full text-right overflow-x-auto whitespace-nowrap leading-tight';
+                } else if (len > 8) {
+                    resultDisplay.className = 'custom-scroll text-white text-3xl sm:text-4xl font-bold tracking-tight w-full text-right overflow-x-auto whitespace-nowrap leading-tight';
+                } else {
+                    resultDisplay.className = 'custom-scroll text-white text-4xl sm:text-5xl font-bold tracking-tight w-full text-right overflow-x-auto whitespace-nowrap leading-tight';
+                }
+
+                // Pré-visualização em tempo real
+                if (!lastCalculated) {
+                    const previewVal = evaluateExpression(currentExpression);
+                    if (previewVal !== null && !isNaN(previewVal)) {
+                        const formatted = formatNumber(previewVal);
+                        if (formatted !== currentExpression && formatted !== 'Erro') {
+                            previewDisplay.textContent = '= ' + formatted;
+                        } else {
+                            previewDisplay.textContent = '';
+                        }
+                    } else {
+                        previewDisplay.textContent = '';
+                    }
+                } else {
+                    previewDisplay.textContent = '';
+                }
+
+                // Mantém o visor rolado para o final
+                resultDisplay.scrollLeft = resultDisplay.scrollWidth;
+            }
+
+            // Insere número, operador ou constante
+            function appendValue(val) {
+                const lastChar = currentExpression.slice(-1);
+
+                // Se acabou de calcular e digita número, ponto ou constante, começa nova conta
+                if (lastCalculated && !OPERATORS.includes(val) && val !== '%' && val !== '!') {
+                    currentExpression = val === '.' ? '0.' : val;
+                    expressionDisplay.textContent = '';
+                    lastCalculated = false;
+                    updateDisplay();
+                    return;
+                }
+
+                if (lastCalculated && (OPERATORS.includes(val) || val === '%' || val === '!')) {
+                    lastCalculated = false;
+                    expressionDisplay.textContent = '';
+                }
+
+                // Evita múltiplos pontos no mesmo número
+                if (val === '.') {
+                    const parts = currentExpression.split(/[+−×÷^()]/);
+                    const lastPart = parts[parts.length - 1];
+                    if (lastPart.includes('.')) return;
+                    if (lastPart === '') {
+                        currentExpression += '0.';
+                        updateDisplay();
+                        return;
+                    }
+                }
+
+                // Substitui operador repetido
+                if (OPERATORS.includes(val)) {
+                    if (currentExpression === '') {
+                        if (val === '−') {
+                            currentExpression = '−';
+                            updateDisplay();
+                        }
+                        return;
+                    }
+                    if (OPERATORS.includes(lastChar)) {
+                        currentExpression = currentExpression.slice(0, -1) + val;
+                        updateDisplay();
+                        return;
+                    }
+                }
+
+                currentExpression += val;
+                updateDisplay();
+            }
+
+            // Insere função científica
+            function handleFunction(fn) {
+                if (lastCalculated && ['square', 'cube', 'fact', 'inv'].includes(fn)) {
+                    lastCalculated = false;
+                    expressionDisplay.textContent = '';
+                } else if (lastCalculated) {
+                    currentExpression = '';
+                    expressionDisplay.textContent = '';
+                    lastCalculated = false;
+                }
+
+                switch (fn) {
+                    case 'sin':
+                        currentExpression += isInvMode ? 'sin⁻¹(' : 'sin(';
+                        break;
+                    case 'cos':
+                        currentExpression += isInvMode ? 'cos⁻¹(' : 'cos(';
+                        break;
+                    case 'tan':
+                        currentExpression += isInvMode ? 'tan⁻¹(' : 'tan(';
+                        break;
+                    case 'log':
+                        currentExpression += 'log(';
+                        break;
+                    case 'ln':
+                        currentExpression += 'ln(';
+                        break;
+                    case 'sqrt':
+                        currentExpression += '√(';
+                        break;
+                    case 'cbrt':
+                        currentExpression += '∛(';
+                        break;
+                    case 'abs':
+                        currentExpression += 'abs(';
+                        break;
+                    case 'exp':
+                        currentExpression += 'exp(';
+                        break;
+                    case 'pow10':
+                        currentExpression += '10^(';
+                        break;
+                    case 'square':
+                        if (currentExpression) currentExpression += '^2';
+                        break;
+                    case 'cube':
+                        if (currentExpression) currentExpression += '^3';
+                        break;
+                    case 'fact':
+                        if (currentExpression && !OPERATORS.includes(currentExpression.slice(-1))) {
+                            currentExpression += '!';
+                        }
+                        break;
+                    case 'inv':
+                        if (currentExpression) {
+                            currentExpression = `1÷(${currentExpression})`;
+                        } else {
+                            currentExpression = '1÷(';
+                        }
+                        break;
+                }
+                updateDisplay();
+            }
+
+            // Troca o sinal do número/expressão atual (±)
+            function negateCurrent() {
+                if (!currentExpression) {
+                    currentExpression = '−';
+                } else if (currentExpression.startsWith('−(') && currentExpression.endsWith(')')) {
+                    currentExpression = currentExpression.slice(2, -1);
+                } else if (currentExpression.startsWith('−')) {
+                    currentExpression = currentExpression.slice(1);
+                } else {
+                    currentExpression = '−(' + currentExpression + ')';
+                }
+                lastCalculated = false;
+                updateDisplay();
+            }
+
+            // Limpar tudo (AC)
+            function clearAll() {
+                currentExpression = '';
+                expressionDisplay.textContent = '';
+                previewDisplay.textContent = '';
+                lastCalculated = false;
+                updateDisplay();
+            }
+
+            // Apagar último caractere ou função inteira (⌫)
+            function backspace() {
+                if (lastCalculated) {
+                    clearAll();
+                    return;
+                }
+                const tokens = ['sin⁻¹(', 'cos⁻¹(', 'tan⁻¹(', 'sin(', 'cos(', 'tan(', 'log(', 'ln(', '√(', '∛(', 'abs(', 'exp('];
+                for (const t of tokens) {
+                    if (currentExpression.endsWith(t)) {
+                        currentExpression = currentExpression.slice(0, -t.length);
+                        updateDisplay();
+                        return;
+                    }
+                }
+                currentExpression = currentExpression.slice(0, -1);
+                updateDisplay();
+            }
+
+            // Calcula o resultado final (=)
+            function calculateEquals() {
+                if (!currentExpression) return;
+
+                const closedExpr = autoCloseParens(currentExpression);
+                const rawResult = evaluateExpression(closedExpr);
+
+                if (rawResult === null || isNaN(rawResult)) {
+                    expressionDisplay.textContent = closedExpr + ' =';
+                    resultDisplay.textContent = 'Erro';
+                    previewDisplay.textContent = 'Expressão inválida';
+                    currentExpression = '';
+                    lastCalculated = true;
+                    return;
+                }
+
+                const formatted = formatNumber(rawResult);
+                if (formatted !== closedExpr) {
+                    addToHistory(closedExpr, formatted);
+                }
+
+                expressionDisplay.textContent = closedExpr + ' =';
+                currentExpression = formatted;
+                lastCalculated = true;
+                updateDisplay();
+            }
+
+            // Histórico
+            function addToHistory(expression, result) {
+                history.unshift({ expression, result });
+                if (history.length > 25) history.pop();
+                saveHistory();
+                renderHistory();
+            }
+
+            function renderHistory() {
+                mobileHistoryCount.textContent = history.length;
+
+                if (history.length === 0) {
+                    emptyHistoryMsg.style.display = 'flex';
+                    clearHistoryBtn.disabled = true;
+                    Array.from(historyList.children).forEach(child => {
+                        if (child.id !== 'empty-history-msg') child.remove();
+                    });
+                    return;
+                }
+
+                emptyHistoryMsg.style.display = 'none';
+                clearHistoryBtn.disabled = false;
+
+                historyList.innerHTML = '';
+                historyList.appendChild(emptyHistoryMsg);
+
+                history.forEach(item => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'calc-btn w-full text-right p-3 rounded-2xl bg-red-950/50 hover:bg-red-900/70 border border-red-800/40 hover:border-red-500/70 flex flex-col items-end';
+                    btn.title = 'Clique para reutilizar este resultado';
+                    btn.innerHTML = `
+                        <span class="text-xs text-red-200/70 break-all">${item.expression} =</span>
+                        <span class="text-xl font-bold text-white mt-0.5">${item.result}</span>
+                    `;
+                    btn.addEventListener('click', () => {
+                        currentExpression = item.result;
+                        expressionDisplay.textContent = item.expression + ' =';
+                        lastCalculated = true;
+                        updateDisplay();
+                    });
+                    historyList.appendChild(btn);
+                });
+            }
+
+            // Eventos de Clique nos Botões
+            document.querySelectorAll('[data-value]').forEach(btn => {
+                btn.addEventListener('click', () => appendValue(btn.getAttribute('data-value')));
+            });
+
+            document.querySelectorAll('[data-fn]').forEach(btn => {
+                btn.addEventListener('click', () => handleFunction(btn.getAttribute('data-fn')));
+            });
+
+            document.querySelectorAll('[data-action]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const action = btn.getAttribute('data-action');
+                    if (action === 'clear') clearAll();
+                    else if (action === 'backspace') backspace();
+                    else if (action === 'equals') calculateEquals();
+                    else if (action === 'negate') negateCurrent();
+                });
+            });
+
+            // Alternador DEG / RAD
+            angleToggleBtn.addEventListener('click', () => {
+                angleMode = angleMode === 'DEG' ? 'RAD' : 'DEG';
+                angleToggleBtn.textContent = angleMode;
+                angleToggleBtn.classList.toggle('bg-red-600', angleMode === 'RAD');
+                angleToggleBtn.classList.toggle('text-white', angleMode === 'RAD');
+                updateDisplay();
+            });
+
+            // Alternador INV (Inversas)
+            invToggleBtn.addEventListener('click', () => {
+                isInvMode = !isInvMode;
+                invToggleBtn.classList.toggle('bg-red-600', isInvMode);
+                invToggleBtn.classList.toggle('text-white', isInvMode);
+                btnSin.textContent = isInvMode ? 'sin⁻¹' : 'sin';
+                btnCos.textContent = isInvMode ? 'cos⁻¹' : 'cos';
+                btnTan.textContent = isInvMode ? 'tan⁻¹' : 'tan';
+            });
+
+            // Limpar histórico
+            clearHistoryBtn.addEventListener('click', () => {
+                history = [];
+                saveHistory();
+                renderHistory();
+            });
+
+            // Toggle histórico no telemóvel
+            toggleHistoryMobileBtn.addEventListener('click', () => {
+                historyPanel.classList.toggle('hidden');
+                historyPanel.classList.toggle('flex');
+                if (!historyPanel.classList.contains('hidden')) {
+                    historyPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            });
+
+            // Suporte total a teclado físico
+            window.addEventListener('keydown', (e) => {
+                const key = e.key;
+                if (/^[0-9]$/.test(key)) appendValue(key);
+                else if (key === '.' || key === ',') appendValue('.');
+                else if (key === '+') appendValue('+');
+                else if (key === '-') appendValue('−');
+                else if (key === '*') appendValue('×');
+                else if (key === '/') {
+                    e.preventDefault();
+                    appendValue('÷');
+                }
+                else if (key === '^') appendValue('^');
+                else if (key === '%') appendValue('%');
+                else if (key === '!') handleFunction('fact');
+                else if (key === '(' || key === ')') appendValue(key);
+                else if (key === 'Enter' || key === '=') {
+                    e.preventDefault();
+                    calculateEquals();
+                }
+                else if (key === 'Backspace') backspace();
+                else if (key === 'Escape') clearAll();
+            });
+
+            // Inicialização
+            loadHistory();
+            updateDisplay();
+        })();
+    </script>
+</body>
+</html>
+```
